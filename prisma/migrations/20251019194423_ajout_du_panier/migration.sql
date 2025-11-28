@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Cart" ALTER COLUMN "prixTotal" DROP NOT NULL,
+ALTER COLUMN "prixTotal" SET DEFAULT 0;

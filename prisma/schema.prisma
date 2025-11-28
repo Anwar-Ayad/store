@@ -1,0 +1,109 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  nom String?
+  email String @unique
+  password String
+  adress String?
+  isVerifiedEmail Boolean? @default(false)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  refreshTokens RefreshToken[]
+  order Orders[]
+  // cart Cart[]
+
+}
+
+// Attributs : id, titre, description, prix, quantité en stock, sku.
+model Product {
+  id Int @id @default(autoincrement())
+  titre String
+  description String
+  prix Float
+  qStock Int
+  sku String @unique
+
+  orderItems OrderItem[]
+  // cartItems CartItem[]
+}
+
+//- Attributs : id, idUtilisateur, produits (array de produits avec quantité), prix total.
+// model Cart {
+//   id Int @id @default(autoincrement())
+//   idUtilisateur Int
+//   prixTotal Float? @default(0)
+
+//   user User @relation(fields: [idUtilisateur], references: [id])
+//   // cartItems CartItem[]
+// }
+
+enum OrderStatut {
+  PENDING
+  CANCELED
+  CONFIRMED
+  DELIVERED
+}
+
+//Attributs : id, idUtilisateur, listeProduits (array de produits avec quantité), dateCommande,statut, prix total.
+model Orders {
+  id Int @id @default(autoincrement())
+  idUtilisateur Int //F.K.
+  dateCommande DateTime? @default(now())
+  statut  OrderStatut? @default(PENDING)
+  prixTotal Float
+
+  user User @relation(fields: [idUtilisateur], references: [id])
+  orderItems OrderItem[]
+}
+
+//- Liaison Cart et Produit
+// model CartItem {
+//   id Int @id @default(autoincrement())
+//   cartId Int
+//   productId Int
+//   quantite Int
+
+//   cart Cart @relation(fields: [cartId], references: [id])
+//   product Product @relation(fields: [productId], references: [id])
+// }
+
+model OrderItem {
+  id Int @id @default(autoincrement())
+  orderId Int
+  oder Orders @relation(fields: [orderId], references: [id])
+
+  productId Int
+  product Product @relation(fields: [productId], references: [id])
+
+  quantite Int
+
+}
+
+model RefreshToken {
+  id          String   @id @unique @default(uuid())
+  hashedToken String   @unique
+  userId      Int
+  User        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  revoked     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  expireAt    DateTime
+}
